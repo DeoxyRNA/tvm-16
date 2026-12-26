@@ -5,7 +5,7 @@
    - [Overview](#overview)
    - [Registers](#registers)
    - [Status Flags](#status-flags)
-   - [Instruction Layout](#instruction-layout)
+   - [Instruction Encoding](#instruction-encoding)
    - [Calling Convention](#calling-convention)
 2. [Assembler](#assembler)
    - [Syntax](#syntax)
