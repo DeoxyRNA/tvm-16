@@ -102,7 +102,7 @@ OPR DEST, SRC
 For instructions of form `OPR [Rn], [Rn]` :
 | Data | Storage |
 | :- | :- |
-| Header | byte `0` |
+| header | byte `0` |
 | `DEST` | upper 4 bits of byte `1` |
 | `SRC` | lower 4 bits of byte `1` |
 | offset | bytes `2` and `3` |
@@ -110,21 +110,21 @@ For instructions of form `OPR [Rn], [Rn]` :
 For instructions of form `OPR [Rn], [immediate]`:
 | Data | Storage |
 | :- | :- |
-| Header | byte `0` |
+| header | byte `0` |
 | `DEST` | byte `1` |
 | `SRC` | bytes `2` and `3` |
 
 For instructions of form `OPR [Rn]`:
 | Data | Storage |
 | :- | :- |
-| Header | byte `0` |
+| header | byte `0` |
 | `DEST` | byte `1` |
 | offset | bytes `2` and `3` |
 
 For instructions of form `OPR [immediate]`:
 | Data | Storage |
 | :- | :- |
-| Header | byte `0` |
+| header | byte `0` |
 | `DEST` | bytes `1` and `2` |
 | offset | byte `3` |
 
