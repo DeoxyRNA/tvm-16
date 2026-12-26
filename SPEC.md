@@ -92,17 +92,41 @@ The upper 12 bits of `FL` are unused. Arithmetic and logic instructions update t
 
 ### Instruction Encoding
 
-TVM-16 uses a simple fixed-length encoding system. Each instruction is encoded as thirty-two bits (two words). The first byte, called the **header**, holds the instruction's variant and opcode. The two most significant bit of the header encode the variant, while the least significant six bits encode the opcode.
+TVM-16 uses a simple fixed-length encoding system. Each instruction is encoded as thirty-two bits (two words). Byte `0`, called the **header**, holds the instruction's variant and opcode. The two most significant bits of the header encode the variant, while the least significant six bits encode the opcode.
 
-The following three bytes are used to encode the operands. The first operand is called the Destination Operand (`DEST`) and the second operand is called the Source Operand (`SRC`).
+Bytes `1`, `2`, and `3` are used to encode the operands. The first operand is called the Destination Operand (`DEST`) and the second operand is called the Source Operand (`SRC`). The notation of an instruction in TVM-16 assembly looks like this:
+```
+OPR DEST, SRC
+```
 
-For instructions where `DEST` and `SRC` are both registers, `DEST` is encoded as the lower four bits of the second byte, and `SRC` is encoded as the upper four. The last two bytes are unused.
+For instructions of form `OPR [Rn], [Rn]` :
+| Data | Storage |
+| :- | :- |
+| Header | byte `0` |
+| `DEST` | upper 4 bits of byte `1` |
+| `SRC` | lower 4 bits of byte `1` |
+| offset | bytes `2` and `3` |
 
-For instructions where `DEST` is a register and `SRC` is an immediate value, `DEST` is encoded as the second byte, while `SRC` is encoded as the last two bytes.
+For instructions of form `OPR [Rn], [immediate]`:
+| Data | Storage |
+| :- | :- |
+| Header | byte `0` |
+| `DEST` | byte `1` |
+| `SRC` | bytes `2` and `3` |
 
-For instructions that do not use `SRC`, `DEST` is encoded as the middle two bytes. The last byte is unused.
+For instructions of form `OPR [Rn]`:
+| Data | Storage |
+| :- | :- |
+| Header | byte `0` |
+| `DEST` | byte `1` |
+| offset | bytes `2` and `3` |
 
-For instructions that do not use either operand, the last three bytes are unused.
+For instructions of form `OPR [immediate]`:
+| Data | Storage |
+| :- | :- |
+| Header | byte `0` |
+| `DEST` | bytes `1` and `2` |
+| offset | byte `3` |
 
 As an example, consider the following instruction written in human-readable TVM-16 assembly:
 ```
