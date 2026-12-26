@@ -4,7 +4,10 @@ This repository contains the source code for the official runtime implementation
 
 ## Installation
 
-Download one of the official binaries or build from source using CMake.
+There are two ways to get the TVM-16 toolchain up and running on your machine.
+
+### Method 1 (Recommended)
+Download the official binaries from [here](https://github.com/DeoxyRNA/tvm-16/releases). Once installed, extract them 
 
 ## Usage
 

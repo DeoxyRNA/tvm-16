@@ -40,7 +40,7 @@ The stack grows downward (toward lower addresses) from `0x7FFF`. The code segmen
 
 ### Registers
 
-The CPU has twelve 16-bit registers. Registers provide the intermediary between the CPU and memory; values cannot be copied directly from one memory address to another.
+The CPU has 20 16-bit registers. Registers provide the intermediary between the CPU and memory; values cannot be copied directly from one memory address to another.
 
 | Register | ID | Purpose |
 | :- | :- | :- |
@@ -52,10 +52,18 @@ The CPU has twelve 16-bit registers. Registers provide the intermediary between 
 | `R5` | `5` | general purpose |
 | `R6` | `6` | general purpose |
 | `R7` | `7` | general purpose |
-| `SP` | `8` | stack pointer |
-| `BP` | `9` | base pointer |
-| `PC` | `10` | program counter |
-| `FL` | `11` | status flags |
+| `R8` | `8` | general purpose |
+| `R9` | `9` | general purpose |
+| `R10` | `10` | general purpose |
+| `R11` | `11` | general purpose |
+| `R12` | `12` | general purpose |
+| `R13` | `13` | general purpose |
+| `R14` | `14` | general purpose |
+| `R15` | `15` | general purpose |
+| `SP` | `16` | stack pointer |
+| `BP` | `17` | base pointer |
+| `PC` | `18` | program counter |
+| `FL` | `19` | status flags |
 
 At program start:
 
@@ -63,7 +71,7 @@ At program start:
 - `BP` is initialized to `0x7FFF`.
 - Command-line arguments are pushed onto the stack before execution begins.
 - `SP` is initialized to the top of the stack **after** the command-line arguments have been pushed. With no arguments, `SP` equals `BP` (`0x7FFF`).
-- `R0-7` and `FL` are initialized to `0x0000`.
+- `R0-11` and `FL` are initialized to `0x0000`.
 
 `SP` always points at the most recently pushed value. A push first decrements `SP` by the size of the value and then writes the value at the new `SP`; a pop reads the value at `SP` and then increments `SP`. The stack-frame offsets in [Calling Convention](#calling-convention) depend on this behavior.
 
@@ -131,10 +139,8 @@ A call creates a stack frame. The caller pushes word arguments from right to lef
 | `R7` | scratch; caller-saved |
 | `SP` | stack pointer; callee-saved |
 | `BP` | base pointer; callee-saved |
-| `PC` | instruction pointer; generally not modified directly |
+| `PC` | instruction pointer; shouldn't be modified directly by normal code |
 | `FL` | status flags; not preserved across calls |
-
-Only `SP` and `BP` are guaranteed to survive a call. A caller that needs `R0-7` after a call must save them explicitly, for example by pushing them onto the stack.
 
 #### Argument Passing
 
@@ -346,7 +352,7 @@ main:
     HLT
 ```
 
-The executable's hex-dump would look like this:
+The emitted executable would like like this: (translated to hexadecimal for readability) 
 ```
 70 54 56 4D
 0C 00 03 00
@@ -359,7 +365,7 @@ When the program is loaded into memory, the CPU reads the first 4 bytes to verif
 
 ### Program Break
 
-The **program break** is the address that marks the beginning of the heap, or the size of the DATA segment plus the size of the STATIC segment.
+The **program break** is the address that marks the beginning of the unreserved memory region (`sizeof DATA + sizeof STATIC`).
 
 In the DATA segment, the program break is represented by the dollar sign (`$`). The assembler can evaluate addition (`+`) and subtraction (`-`) expressions with the program break, provided the other operand is a symbol or an immediate value.
 
@@ -784,7 +790,7 @@ Performs a signed comparison on the two operands without modifying either one.
 ## System Calls
 System calls (abbreviated as "syscalls"), are operations that hand execution of the program over to the runtime environment. They can be used for input/output operations, like printing to the console or reading from a file, or miscellaneous utilities beyond the scope of the base instruction set. System calls are implementation-defined, and will differ depending on the runtime environment you use.
 
-The system call ID is passed to the runtime in `R0`. It may also read in or write back additional data in any of the general-purpose registers (`R0-7`). The exact usage of the registers is defined by the syscall ID. After the arguments are loaded, the program must invoke the syscall by executing the `SYS` instruction.
+The system call ID is passed to the runtime in `R0`. It may also read in or write back additional data in any of the general-purpose registers (`R0-11`). The exact usage of the registers is defined by the syscall ID. After the arguments are loaded, the program must invoke the syscall by executing the `SYS` instruction.
 For example, a syscall that reads from the standard input stream into a buffer might take the buffer address in `R1`, and the number of bytes to read in `R2`. The syscall might then return the number of bytes actually read in `R2`.
 ```
 # Example: syscall 0x00 reads bytes from stdin into a buffer
